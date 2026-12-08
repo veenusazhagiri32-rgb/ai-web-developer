@@ -1,0 +1,86 @@
+// Unga App.tsx (or website builder component) la use pannunga.
+// Existing "Generate" button-oda logic-a ithu mathiri maathunga.
+
+import { useState } from 'react';
+
+type HtmlSite = { html: string; styleId: string; styleName: string };
+
+async function generateHtmlSite(
+  prompt: string,
+  category = 'Portfolio',
+  styleId?: string,
+  refinement?: string,
+  previousHtml?: string
+): Promise<HtmlSite> {
+  const res = await fetch('/api/generate-website-html', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, category, styleId, refinement, previousHtml }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Generation failed');
+  return data as HtmlSite;
+}
+
+function downloadHtml(html: string, filename = 'website.html') {
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function HtmlSiteBuilder() {
+  const [prompt, setPrompt] = useState('');
+  const [site, setSite] = useState<HtmlSite | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const run = async (styleId?: string) => {
+    setLoading(true);
+    setError('');
+    try {
+      setSite(await generateHtmlSite(prompt, 'Portfolio', styleId));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <textarea
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        placeholder="Example: Portfolio for a UI/UX designer from Chennai who loves motion design"
+        className="w-full rounded-xl border p-3"
+      />
+      <div className="flex gap-2">
+        <button onClick={() => run()} disabled={loading || !prompt.trim()}>
+          {loading ? 'Designing...' : 'Generate'}
+        </button>
+        {site && (
+          <>
+            <button onClick={() => run()} disabled={loading}>Try another style</button>
+            <button onClick={() => downloadHtml(site.html)}>Download HTML</button>
+          </>
+        )}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {site && (
+        <>
+          <p>Style: {site.styleName}</p>
+          {/* sandbox="allow-scripts" : GSAP/animations work, but the page can't touch your app */}
+          <iframe
+            title="Website preview"
+            srcDoc={site.html}
+            sandbox="allow-scripts"
+            className="h-[80vh] w-full rounded-xl border"
+          />
+        </>
+      )}
+    </div>
+  );
+}

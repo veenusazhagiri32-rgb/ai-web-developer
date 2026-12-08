@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuildSmart AI — Standalone HTML Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-bg: #060b19;
+      --navy-surface: #0b1228;
+      --navy-card: #0f1733;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-1: #4f46e5;
+      --accent-2: #7c3aed;
+      --accent-3: #2563eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--navy-bg);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border);
+      background: rgba(6, 11, 25, 0.92);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 26px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { color: #fff; text-decoration: underline; }
+
+    .btn-gradient {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      color: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 10px 18px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: filter 150ms ease, transform 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-gradient:hover { filter: brightness(1.1); }
+    .btn-gradient:active { transform: scale(0.98); }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      background: #101a3b;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover { border-color: #818cf8; color: #fff; }
+    .btn-outline.active { background: #4f46e5; border-color: #6366f1; color: #fff; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 56px 0 64px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 780px;
+      height: 420px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.25), rgba(124, 58, 237, 0.14), transparent 70%);
+      filter: blur(40px);
+      pointer-events: none;
+    }
+
+    .hero-header {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-kicker {
+      font-size: 14px;
+      font-weight: 500;
+      color: #a5b4fc;
+      margin: 0;
+    }
+
+    .hero h1 {
+      margin: 12px 0 0;
+      font-size: clamp(34px, 4.5vw, 56px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .hero-tagline {
+      margin: 18px auto 0;
+      max-width: 600px;
+      font-size: 18px;
+      color: #cbd5e1;
+    }
+
+    /* Builder Card */
+    .builder-card {
+      position: relative;
+      max-width: 920px;
+      margin: 36px auto 0;
+      background: rgba(11, 18, 40, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.55);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+    }
+
+    .categories {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .cat-btn {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--navy-card);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+
+    .cat-btn:hover { border-color: rgba(129, 140, 248, 0.55); color: #fff; }
+    .cat-btn.active {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      border-color: rgba(165, 180, 252, 0.6);
+      color: #fff;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 112px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: #070c1d;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 14px 16px;
+      resize: vertical;
+    }
+
+    .prompt-box:focus {
+      outline: 2px solid rgba(99, 102, 241, 0.55);
+      border-color: #818cf8;
+    }
+
+    .ideas-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .idea-btn {
+      border: 1px solid var(--border);
+      background: var(--navy-card);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .idea-btn:hover { border-color: #6366f1; color: #fff; }
+
+    .builder-footer {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .helper-note { font-size: 12px; color: var(--text-muted); }
+
+    /* Workspace */
+    .workspace {
+      padding: 56px 0;
+      background: #070d20;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workspace-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .preview-shell {
+      margin: 0 auto;
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--navy-surface);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      transition: max-width 200ms ease;
+    }
+
+    .preview-shell.tablet { max-width: 780px; }
+    .preview-shell.mobile { max-width: 390px; }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #0b132b;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #334155; }
+
+    .preview-body {
+      max-height: 760px;
+      overflow-y: auto;
+    }
+
+    .editor-panel {
+      background: var(--navy-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .editor-panel h3 { margin: 0 0 4px; font-size: 16px; }
+    .editor-sub { margin: 0 0 14px; font-size: 12px; color: var(--text-muted); }
+
+    .editor-field { margin-bottom: 12px; }
+    .editor-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .editor-field input, .editor-field textarea, .editor-field select {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #070c1d;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+
+    .empty-studio {
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 18px;
+      background: rgba(11, 18, 40, 0.8);
+      padding: 48px 24px;
+      text-align: center;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .editable-active [data-edit] {
+      outline: 1px dashed rgba(129, 140, 248, 0.65);
+      border-radius: 4px;
+      cursor: text;
+      padding: 2px 4px;
+    }
+
+    .editable-active [data-edit]:focus {
+      outline: 2px solid #6366f1;
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 32px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .studio-grid { grid-template-columns: 1fr; }
+      .categories { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .categories { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#builder" class="brand brand-font">BuildSmart AI</a>
+      <nav class="nav-links">
+        <a href="#builder">Builder</a>
+        <a href="#workspace">Preview</a>
+        <a href="#how-it-works">How It Works</a>
+      </nav>
+      <a href="#builder" class="btn-gradient">Start Building</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="builder" class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container">
+        <div class="hero-header">
+          <p class="hero-kicker">Standalone HTML Edition · Runs directly in your browser</p>
+          <h1>Build Your Dream Website with AI</h1>
+          <p class="hero-tagline">Create stunning websites in minutes. No coding skills required.</p>
+        </div>
+
+        <div class="builder-card">
+          <span class="field-label">1. Choose your website category</span>
+          <div class="categories" id="category-tabs">
+            <button type="button" class="cat-btn active" data-cat="Business">Business</button>
+            <button type="button" class="cat-btn" data-cat="Portfolio">Portfolio</button>
+            <button type="button" class="cat-btn" data-cat="Education">Education</button>
+            <button type="button" class="cat-btn" data-cat="E-commerce">E-commerce</button>
+            <button type="button" class="cat-btn" data-cat="Blog">Blog</button>
+          </div>
+
+          <div style="margin-top: 22px;">
+            <label for="prompt-input" class="field-label">2. Describe the website you want</label>
+            <textarea id="prompt-input" class="prompt-box" placeholder="Example: A cozy neighborhood bakery with online ordering and daily pastry hours"></textarea>
+            <div class="ideas-row" id="ideas-row"></div>
+          </div>
+
+          <div class="builder-footer">
+            <span class="helper-note">Works offline in any browser · Click any generated text to edit it</span>
+            <button type="button" id="generate-btn" class="btn-gradient" style="padding: 12px 24px; font-size: 14px;">Generate Website</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace">
+      <div class="container">
+        <div id="empty-studio" class="empty-studio">
+          <p style="margin:0; font-size:12px; font-weight:600; color:#a5b4fc;">Live Website Studio</p>
+          <h2 style="margin:8px 0 0; font-size:26px;">Your generated website preview will appear here</h2>
+          <p style="margin:10px auto 22px; max-width:560px; color:#cbd5e1; font-size:14px;">
+            Describe your website idea above and click <strong>Generate Website</strong>, or try a category sample in one click:
+          </p>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+            <button type="button" class="btn-outline sample-btn" data-sample="Business">Preview Business</button>
+            <button type="button" class="btn-outline sample-btn" data-sample="Portfolio">Preview Portfolio</button>
+            <button type="button" class="btn-outline sample-btn" data-sample="Education">Preview Education</button>
+            <button type="button" class="btn-outline sample-btn" data-sample="E-commerce">Preview E-commerce</button>
+            <button type="button" class="btn-outline sample-btn" data-sample="Blog">Preview Blog</button>
+          </div>
+        </div>
+
+        <div id="active-studio" style="display:none;">
+          <div class="workspace-head">
+            <div>
+              <div style="font-size:12px; color:#94a3b8;">
+                Live Website Studio · <span id="studio-cat" style="color:#a5b4fc;">Business</span>
+              </div>
+              <h2 id="studio-title" style="margin:4px 0 0; font-size:26px;">Website Preview</h2>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" class="btn-outline vp-btn active" data-vp="desktop">Desktop</button>
+              <button type="button" class="btn-outline vp-btn" data-vp="tablet">Tablet</button>
+              <button type="button" class="btn-outline vp-btn" data-vp="mobile">Mobile</button>
+              <button type="button" class="btn-outline" id="inline-edit-btn">Click Text to Edit</button>
+              <button type="button" class="btn-outline" id="regenerate-btn">Regenerate</button>
+              <button type="button" class="btn-gradient" id="download-site-btn">Download Website (.html)</button>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <div class="preview-shell" id="preview-shell">
+              <div class="browser-bar">
+                <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <span id="preview-domain">mywebsite.com</span>
+                <span id="preview-vp-label">Desktop</span>
+              </div>
+              <div class="preview-body" id="preview-body"></div>
+            </div>
+
+            <aside class="editor-panel">
+              <h3>Customize Preview</h3>
+              <p class="editor-sub">Changes update live immediately</p>
+
+              <div class="editor-field">
+                <label for="ed-brand">Brand Name</label>
+                <input id="ed-brand" type="text" />
+              </div>
+              <div class="editor-field">
+                <label for="ed-headline">Main Headline</label>
+                <textarea id="ed-headline" rows="2"></textarea>
+              </div>
+              <div class="editor-field">
+                <label for="ed-subheadline">Subtitle</label>
+                <textarea id="ed-subheadline" rows="3"></textarea>
+              </div>
+              <div class="editor-field">
+                <label for="ed-cta">Button Label</label>
+                <input id="ed-cta" type="text" />
+              </div>
+              <div class="editor-field">
+                <label for="ed-theme">Color Palette</label>
+                <select id="ed-theme">
+                  <option value="indigo">Indigo & Violet</option>
+                  <option value="ocean">Ocean Blue</option>
+                  <option value="emerald">Emerald Slate</option>
+                  <option value="amber">Warm Amber</option>
+                  <option value="rose">Rose & Plum</option>
+                </select>
+              </div>
+              <div class="editor-field">
+                <label for="ed-mode">Preview Background</label>
+                <select id="ed-mode">
+                  <option value="dark">Dark Navy</option>
+                  <option value="light">Crisp Light</option>
+                </select>
+              </div>
+              <div class="editor-field">
+                <label for="ed-font">Typography</label>
+                <select id="ed-font">
+                  <option value="modern">Modern Sans</option>
+                  <option value="editorial">Editorial Serif</option>
+                </select>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" style="padding: 48px 0; border-bottom: 1px solid var(--border);">
+      <div class="container">
+        <h2 style="margin:0 0 12px; font-size:24px;">How to use this HTML file</h2>
+        <p style="margin:0; max-width:720px; color:#cbd5e1; font-size:14px;">
+          You opened <strong>BuildSmart AI</strong> directly as an HTML file—no coding, terminal, or server setup needed. Describe any website above, customize it in the preview, and click <strong>Download Website (.html)</strong> to save your finished website as a standalone webpage.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <strong style="color:#e2e8f0;">BuildSmart AI</strong>
+      <span>Founded by Veenus · Beginner-friendly AI website builder</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var INSPIRATIONS = {
+        Business: [
+          'A friendly neighborhood dental studio with online booking and transparent pricing',
+          'A local organic bakery offering fresh sourdough and custom celebration cakes',
+          'A residential solar installation company offering free roof assessments'
+        ],
+        Portfolio: [
+          'An architectural photographer showcasing timber homes and studio portraits',
+          'A freelance brand designer specializing in sustainable packaging',
+          'A motion designer crafting launch videos for creative studios'
+        ],
+        Education: [
+          'A beginner-friendly Python and robotics academy for middle school learners',
+          'A weekend pottery workshop studio with 6-week wheel throwing classes',
+          'A conversational Spanish tutoring school with small live groups'
+        ],
+        'E-commerce': [
+          'An artisan ceramic homewares and matte stoneware mug shop',
+          'A small-batch coffee roaster offering monthly bean subscriptions',
+          'A minimalist everyday backpack store made from recycled canvas'
+        ],
+        Blog: [
+          'A calm slow-living and urban gardening journal with seasonal guides',
+          'A beginner personal finance blog explaining budgeting and saving simply',
+          'A home-cooking publication featuring 30-minute weeknight recipes'
+        ]
+      };
+
+      var THEMES = {
+        indigo: { primary: '#4f46e5', secondary: '#7c3aed' },
+        ocean: { primary: '#2563eb', secondary: '#06b6d4' },
+        emerald: { primary: '#059669', secondary: '#0d9488' },
+        amber: { primary: '#d97706', secondary: '#ea580c' },
+        rose: { primary: '#e11d48', secondary: '#9333ea' }
+      };
+
+      var state = {
+        category: 'Business',
+        inlineEdit: false,
+        variation: 0,
+        site: null
+      };
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function titleCase(str) {
+        return str.split(/\s+/).filter(Boolean).map(function (w) {
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        }).join(' ');
+      }
+
+      function generateSiteData(prompt, category, variation) {
+        var clean = (prompt || '').trim() || INSPIRATIONS[category][0];
+        var named = clean.match(/(?:called|named|for|brand)\s+["']?([A-Z][A-Za-z0-9&'\s]{2,24})["']?/);
+        var stripped = clean.replace(/^(build|create|make|design|i want|generate)\s+(me\s+)?(a|an|the)\s+/i, '').replace(/\bwebsite\b|\bsite\b|\bpage\b/gi, '').trim();
+        var stop = ['with', 'that', 'which', 'where', 'helping', 'offering', 'featuring', 'online', 'modern', 'friendly', 'clean', 'simple', 'and', 'the', 'for'];
+        var words = stripped.split(/\s+/).filter(function (w) {
+          return w.length > 2 && stop.indexOf(w.toLowerCase()) === -1;
+        });
+
+        var brandName = named && named[1] ? named[1].trim() : (words.length >= 2 ? titleCase(words[0] + ' ' + words[1]) : (words[0] ? titleCase(words[0] + ' Studio') : category + ' Studio'));
+        var topic = stripped.length > 6 ? stripped.charAt(0).toLowerCase() + stripped.slice(1).replace(/\.$/, '') : category.toLowerCase() + ' experience';
+        var capTopic = topic.charAt(0).toUpperCase() + topic.slice(1);
+        var themeKeys = ['indigo', 'ocean', 'emerald', 'amber', 'rose'];
+        var theme = themeKeys[variation % themeKeys.length];
+
+        var itemsMap = {
+          Business: [
+            { title: brandName + ' Starter Package', meta: 'Core Service · Popular', desc: 'Everything needed to get started with ' + topic + '.' },
+            { title: 'Full Support & Care Plan', meta: 'Ongoing · Flexible', desc: 'Dependable guidance, clear scheduling, and dedicated attention.' },
+            { title: 'Express Consultation', meta: '30 Minutes · Same Week', desc: 'A quick assessment to map out your best next steps.' }
+          ],
+          Portfolio: [
+            { title: brandName + ' Signature Series', meta: 'Featured · 2026', desc: 'Curated work exploring ' + topic + ' with thoughtful craft.' },
+            { title: 'Selected Client Archive', meta: 'Commission · 2025', desc: 'Collaborative projects built with independent founders.' },
+            { title: 'Studio Notes & Sketches', meta: 'Process · Ongoing', desc: 'Behind-the-scenes studies and visual experiments.' }
+          ],
+          Education: [
+            { title: 'Beginner Foundations', meta: '6 Weeks · Live', desc: 'Step-by-step guided lessons on ' + topic + ' with zero experience needed.' },
+            { title: 'Hands-On Project Lab', meta: '4 Weeks · Workshop', desc: 'Build real projects with friendly instructor feedback.' },
+            { title: '1-on-1 Personal Coaching', meta: 'Weekly · Flexible', desc: 'Custom sessions paced around your personal schedule.' }
+          ],
+          'E-commerce': [
+            { title: brandName + ' Signature Essential', meta: 'Bestseller · $68', desc: 'Our flagship piece crafted for ' + topic + '.' },
+            { title: 'Curated Everyday Bundle', meta: 'Studio Set · $115', desc: 'A thoughtful pairing packaged sustainably for gifting or daily use.' },
+            { title: 'Limited Seasonal Edition', meta: 'Small Batch · $48', desc: 'Made in numbered batches with durable natural materials.' }
+          ],
+          Blog: [
+            { title: 'Getting Started With ' + capTopic, meta: 'Guide · 5 min read', desc: 'A calm, practical introduction for curious beginners.' },
+            { title: 'Lessons Building ' + brandName, meta: 'Field Notes · 6 min read', desc: 'Honest notes, favorite tools, and simple weekly routines.' },
+            { title: 'Reader Favorites & Q&A', meta: 'Digest · 4 min read', desc: 'Answers to common reader questions around ' + topic + '.' }
+          ]
+        };
+
+        return {
+          brandName: brandName,
+          tagline: capTopic,
+          category: category,
+          headline: variation % 2 === 0 ? brandName + ': ' + capTopic : 'Thoughtfully crafted for ' + topic,
+          subheadline: 'Welcome to ' + brandName + '. Created around your idea for ' + topic + ', with clear navigation and an easy way for visitors to reach out.',
+          cta: category === 'E-commerce' ? 'Shop Collection' : category === 'Blog' ? 'Read Latest Issue' : 'Get Started',
+          aboutTitle: 'About ' + brandName,
+          aboutBody: brandName + ' brings ' + topic + ' to life in a welcoming, modern layout. Turn on "Click Text to Edit" above to rewrite any sentence directly.',
+          items: itemsMap[category],
+          theme: theme,
+          dark: variation % 2 === 0,
+          font: category === 'Blog' || category === 'Portfolio' ? 'editorial' : 'modern'
+        };
+      }
+
+      function renderIdeas() {
+        var row = document.getElementById('ideas-row');
+        var list = INSPIRATIONS[state.category];
+        row.innerHTML = list.map(function (idea, i) {
+          return '<button type="button" class="idea-btn" data-idea-idx="' + i + '">Idea ' + (i + 1) + ': ' + esc(idea.slice(0, 56)) + '...</button>';
+        }).join('');
+        row.querySelectorAll('.idea-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var idx = Number(btn.getAttribute('data-idea-idx'));
+            document.getElementById('prompt-input').value = list[idx];
+          });
+        });
+      }
+
+      function buildExportHtml(site) {
+        var t = THEMES[site.theme];
+        var bg = site.dark ? '#090F22' : '#F8FAFC';
+        var surface = site.dark ? '#111A33' : '#FFFFFF';
+        var txt = site.dark ? '#F8FAFC' : '#0F172A';
+        var muted = site.dark ? '#94A3B8' : '#475569';
+        var border = site.dark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.12)';
+        var headFont = site.font === 'editorial' ? "'Playfair Display', Georgia, serif" : "'Plus Jakarta Sans', system-ui, sans-serif";
+
+        var cards = site.items.map(function (it) {
+          return '<div style="background:' + surface + ';border:1px solid ' + border + ';border-radius:14px;padding:22px;">' +
+            '<div style="font-size:12px;font-weight:600;color:' + t.primary + ';margin-bottom:6px;">' + esc(it.meta) + '</div>' +
+            '<h3 style="font-family:' + headFont + ';margin:0 0 8px;font-size:19px;">' + esc(it.title) + '</h3>' +
+            '<p style="margin:0;color:' + muted + ';font-size:14px;">' + esc(it.desc) + '</p>' +
+            '</div>';
+        }).join('');
+
+        return '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+          '<title>' + esc(site.brandName) + '</title>' +
+          '<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">' +
+          '<style>*{box-sizing:border-box}body{margin:0;font-family:\'DM Sans\',system-ui,sans-serif;background:' + bg + ';color:' + txt + ';line-height:1.6}.wrap{max-width:1040px;margin:0 auto;padding:0 24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}</style></head><body>' +
+          '<header style="border-bottom:1px solid ' + border + ';padding:16px 0;"><div class="wrap" style="display:flex;justify-content:space-between;align-items:center;gap:16px;">' +
+          '<strong style="font-family:' + headFont + ';font-size:20px;">' + esc(site.brandName) + '</strong>' +
+          '<a href="#contact" style="background:linear-gradient(135deg,' + t.primary + ',' + t.secondary + ');color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;">' + esc(site.cta) + '</a>' +
+          '</div></header>' +
+          '<main class="wrap" style="padding:48px 24px;">' +
+          '<p style="color:' + t.primary + ';font-weight:600;font-size:14px;margin:0 0 8px;">' + esc(site.tagline) + '</p>' +
+          '<h1 style="font-family:' + headFont + ';font-size:clamp(32px,4vw,48px);line-height:1.15;margin:0 0 16px;">' + esc(site.headline) + '</h1>' +
+          '<p style="color:' + muted + ';max-width:620px;margin:0 0 28px;font-size:17px;">' + esc(site.subheadline) + '</p>' +
+          '<section style="margin:40px 0;"><h2 style="font-family:' + headFont + ';margin:0 0 8px;">' + esc(site.aboutTitle) + '</h2><p style="color:' + muted + ';margin:0;">' + esc(site.aboutBody) + '</p></section>' +
+          '<section class="grid" style="margin:40px 0;">' + cards + '</section>' +
+          '<section id="contact" style="background:' + surface + ';border:1px solid ' + border + ';border-radius:16px;padding:28px;max-width:540px;">' +
+          '<h2 style="font-family:' + headFont + ';margin:0 0 8px;">Get in touch with ' + esc(site.brandName) + '</h2>' +
+          '<form onsubmit="event.preventDefault();document.getElementById(\'ok\').hidden=false;this.reset();" style="display:grid;gap:12px;margin-top:16px;">' +
+          '<input required placeholder="Your name" style="padding:11px;border-radius:8px;border:1px solid ' + border + ';background:' + bg + ';color:' + txt + '">' +
+          '<input required type="email" placeholder="Your email" style="padding:11px;border-radius:8px;border:1px solid ' + border + ';background:' + bg + ';color:' + txt + '">' +
+          '<button type="submit" style="background:linear-gradient(135deg,' + t.primary + ',' + t.secondary + ');color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;cursor:pointer;">' + esc(site.cta) + '</button>' +
+          '<p id="ok" hidden style="color:#10b981;font-weight:600;margin:0;">Message received — thank you!</p>' +
+          '</form></section></main>' +
+          '<footer style="border-top:1px solid ' + border + ';padding:24px;text-align:center;color:' + muted + ';font-size:13px;">© 2026 ' + esc(site.brandName) + ' · Built with BuildSmart AI</footer></body></html>';
+      }
+
+      function renderPreview() {
+        var site = state.site;
+        if (!site) return;
+
+        document.getElementById('empty-studio').style.display = 'none';
+        document.getElementById('active-studio').style.display = 'block';
+        document.getElementById('studio-cat').textContent = site.category;
+        document.getElementById('studio-title').textContent = site.brandName + ' Preview';
+        document.getElementById('preview-domain').textContent = site.brandName.toLowerCase().replace(/[^a-z0-9]+/g, '') + '.com';
+
+        document.getElementById('ed-brand').value = site.brandName;
+        document.getElementById('ed-headline').value = site.headline;
+        document.getElementById('ed-subheadline').value = site.subheadline;
+        document.getElementById('ed-cta').value = site.cta;
+        document.getElementById('ed-theme').value = site.theme;
+        document.getElementById('ed-mode').value = site.dark ? 'dark' : 'light';
+        document.getElementById('ed-font').value = site.font;
+
+        var t = THEMES[site.theme];
+        var bg = site.dark ? '#090F22' : '#F8FAFC';
+        var surface = site.dark ? '#111A33' : '#FFFFFF';
+        var txt = site.dark ? '#F8FAFC' : '#0F172A';
+        var muted = site.dark ? '#94A3B8' : '#475569';
+        var border = site.dark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.12)';
+        var headFont = site.font === 'editorial' ? "'Playfair Display', Georgia, serif" : "'Plus Jakarta Sans', system-ui, sans-serif";
+        var ce = state.inlineEdit ? 'contenteditable="true"' : '';
+
+        var cardsHtml = site.items.map(function (it, idx) {
+          return '<div style="background:' + surface + ';border:1px solid ' + border + ';border-radius:14px;padding:20px;">' +
+            '<div style="font-size:12px;font-weight:600;color:' + t.primary + ';margin-bottom:6px;">' + esc(it.meta) + '</div>' +
+            '<h3 ' + ce + ' data-edit="item-title-' + idx + '" style="font-family:' + headFont + ';margin:0 0 8px;font-size:18px;">' + esc(it.title) + '</h3>' +
+            '<p ' + ce + ' data-edit="item-desc-' + idx + '" style="margin:0;color:' + muted + ';font-size:14px;">' + esc(it.desc) + '</p>' +
+            '</div>';
+        }).join('');
+
+        var body = document.getElementById('preview-body');
+        body.className = 'preview-body' + (state.inlineEdit ? ' editable-active' : '');
+        body.innerHTML =
+          '<div style="background:' + bg + ';color:' + txt + ';min-height:560px;padding-bottom:32px;">' +
+          '  <div style="border-bottom:1px solid ' + border + ';padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;">' +
+          '    <strong ' + ce + ' data-edit="brandName" style="font-family:' + headFont + ';font-size:18px;">' + esc(site.brandName) + '</strong>' +
+          '    <span ' + ce + ' data-edit="cta" style="background:linear-gradient(135deg,' + t.primary + ',' + t.secondary + ');color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;">' + esc(site.cta) + '</span>' +
+          '  </div>' +
+          '  <div style="padding:40px 24px;max-width:960px;margin:0 auto;">' +
+          '    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:center;">' +
+          '      <div>' +
+          '        <p ' + ce + ' data-edit="tagline" style="color:' + t.primary + ';font-weight:600;font-size:13px;margin:0 0 8px;">' + esc(site.tagline) + '</p>' +
+          '        <h1 ' + ce + ' data-edit="headline" style="font-family:' + headFont + ';font-size:32px;line-height:1.15;margin:0 0 14px;">' + esc(site.headline) + '</h1>' +
+          '        <p ' + ce + ' data-edit="subheadline" style="color:' + muted + ';font-size:15px;margin:0 0 22px;">' + esc(site.subheadline) + '</p>' +
+          '        <a href="#preview-contact" style="display:inline-block;background:linear-gradient(135deg,' + t.primary + ',' + t.secondary + ');color:#fff;padding:11px 20px;border-radius:10px;text-decoration:none;font-size:14px;font-weight:600;">' + esc(site.cta) + '</a>' +
+          '      </div>' +
+          '      <div style="border-radius:16px;border:1px solid ' + border + ';background:linear-gradient(135deg,' + t.primary + '33,' + t.secondary + '22);padding:28px;min-height:200px;display:flex;flex-direction:column;justify-content:center;">' +
+          '        <span style="font-size:12px;color:' + muted + ';margin-bottom:6px;">' + esc(site.category) + ' Spotlight</span>' +
+          '        <strong style="font-family:' + headFont + ';font-size:20px;margin-bottom:8px;">' + esc(site.brandName) + '</strong>' +
+          '        <p ' + ce + ' data-edit="aboutBody" style="margin:0;color:' + muted + ';font-size:14px;">' + esc(site.aboutBody) + '</p>' +
+          '      </div>' +
+          '    </div>' +
+          '    <div style="margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">' + cardsHtml + '</div>' +
+          '    <div id="preview-contact" style="margin-top:36px;background:' + surface + ';border:1px solid ' + border + ';border-radius:14px;padding:24px;max-width:480px;">' +
+          '      <h3 style="font-family:' + headFont + ';margin:0 0 6px;font-size:18px;">Contact ' + esc(site.brandName) + '</h3>' +
+          '      <form id="pv-form" style="display:grid;gap:10px;margin-top:12px;">' +
+          '        <input required placeholder="Your name" style="padding:10px;border-radius:8px;border:1px solid ' + border + ';background:' + bg + ';color:' + txt + ';font-size:13px;">' +
+          '        <input required type="email" placeholder="Your email" style="padding:10px;border-radius:8px;border:1px solid ' + border + ';background:' + bg + ';color:' + txt + ';font-size:13px;">' +
+          '        <button type="submit" style="background:linear-gradient(135deg,' + t.primary + ',' + t.secondary + ');color:#fff;border:none;padding:10px;border-radius:8px;font-weight:600;cursor:pointer;">' + esc(site.cta) + '</button>' +
+          '        <p id="pv-ok" hidden style="margin:0;color:#10b981;font-size:13px;font-weight:600;">Message received!</p>' +
+          '      </form>' +
+          '    </div>' +
+          '  </div>' +
+          '</div>';
+
+        var pvForm = document.getElementById('pv-form');
+        if (pvForm) {
+          pvForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            document.getElementById('pv-ok').hidden = false;
+            pvForm.reset();
+          });
+        }
+
+        if (state.inlineEdit) {
+          body.querySelectorAll('[data-edit]').forEach(function (el) {
+            el.addEventListener('blur', function () {
+              var key = el.getAttribute('data-edit');
+              var val = el.textContent.trim();
+              if (!val) return;
+              if (key.indexOf('item-title-') === 0) {
+                site.items[Number(key.replace('item-title-', ''))].title = val;
+              } else if (key.indexOf('item-desc-') === 0) {
+                site.items[Number(key.replace('item-desc-', ''))].desc = val;
+              } else {
+                site[key] = val;
+              }
+              document.getElementById('studio-title').textContent = site.brandName + ' Preview';
+              document.getElementById('ed-brand').value = site.brandName;
+              document.getElementById('ed-headline').value = site.headline;
+              document.getElementById('ed-subheadline').value = site.subheadline;
+              document.getElementById('ed-cta').value = site.cta;
+            });
+          });
+        }
+      }
+
+      document.querySelectorAll('.cat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.cat-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.category = btn.getAttribute('data-cat');
+          renderIdeas();
+        });
+      });
+
+      document.getElementById('generate-btn').addEventListener('click', function () {
+        var promptVal = document.getElementById('prompt-input').value;
+        state.variation += 1;
+        state.site = generateSiteData(promptVal, state.category, state.variation);
+        renderPreview();
+        document.getElementById('workspace').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      document.querySelectorAll('.sample-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var cat = btn.getAttribute('data-sample');
+          state.category = cat;
+          document.querySelectorAll('.cat-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-cat') === cat);
+          });
+          renderIdeas();
+          document.getElementById('prompt-input').value = INSPIRATIONS[cat][0];
+          state.site = generateSiteData(INSPIRATIONS[cat][0], cat, 0);
+          renderPreview();
+        });
+      });
+
+      document.querySelectorAll('.vp-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.vp-btn').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          var vp = btn.getAttribute('data-vp');
+          var shell = document.getElementById('preview-shell');
+          shell.className = 'preview-shell' + (vp === 'desktop' ? '' : ' ' + vp);
+          document.getElementById('preview-vp-label').textContent = vp.charAt(0).toUpperCase() + vp.slice(1);
+        });
+      });
+
+      document.getElementById('inline-edit-btn').addEventListener('click', function (e) {
+        state.inlineEdit = !state.inlineEdit;
+        e.currentTarget.classList.toggle('active', state.inlineEdit);
+        e.currentTarget.textContent = state.inlineEdit ? 'Editing Text: On' : 'Click Text to Edit';
+        renderPreview();
+      });
+
+      document.getElementById('regenerate-btn').addEventListener('click', function () {
+        var promptVal = document.getElementById('prompt-input').value;
+        state.variation += 1;
+        state.site = generateSiteData(promptVal, state.category, state.variation);
+        renderPreview();
+      });
+
+      document.getElementById('download-site-btn').addEventListener('click', function () {
+        if (!state.site) return;
+        var html = buildExportHtml(state.site);
+        var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        var slug = state.site.brandName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'website';
+        a.href = url;
+        a.download = slug + '.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      ['ed-brand', 'ed-headline', 'ed-subheadline', 'ed-cta', 'ed-theme', 'ed-mode', 'ed-font'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+          if (!state.site) return;
+          state.site.brandName = document.getElementById('ed-brand').value;
+          state.site.headline = document.getElementById('ed-headline').value;
+          state.site.subheadline = document.getElementById('ed-subheadline').value;
+          state.site.cta = document.getElementById('ed-cta').value;
+          state.site.theme = document.getElementById('ed-theme').value;
+          state.site.dark = document.getElementById('ed-mode').value === 'dark';
+          state.site.font = document.getElementById('ed-font').value;
+          renderPreview();
+        });
+      });
+
+      renderIdeas();
+    })();
+  </script>
+</body>
+</html>

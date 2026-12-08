@@ -1,0 +1,199 @@
+// =====================================================================
+// PASTE A  ->  server.ts-la `async function startServer() {` kku MELA
+//              (line ~228, `websiteResponseSchema` kku keezha)
+// =====================================================================
+
+interface DesignDirection {
+  id: string;
+  name: string;
+  spec: string;
+}
+
+// Ovvoru generation-um ithula oru direction-a edukkum. Ithu thaan
+// "ellame same-aa irukku" problem-a fix pannum.
+const DESIGN_DIRECTIONS: DesignDirection[] = [
+  {
+    id: 'cinematic-dark',
+    name: 'Cinematic Dark',
+    spec: [
+      'Full-viewport hero with an animated backdrop that feels like video: a slow-moving canvas or CSS/SVG aurora, grain, or light-streak loop (no external video files).',
+      'Very large display headline (clamp 4rem to 11rem), tight tracking, pairs one expressive display face with one quiet sans.',
+      'Floating glass navigation pill (backdrop-filter blur) centered at the top.',
+      'Projects shown as a horizontal reel of tall panels with a cursor-following label.',
+      'Near-black base but pick an unexpected tint and ONE accent that fits the subject. Not purple gradients.',
+      'One orchestrated page-load intro (headline lines rise in sequence). After that, motion only on scroll and hover.',
+    ].join(' '),
+  },
+  {
+    id: 'editorial-light',
+    name: 'Editorial Light',
+    spec: [
+      'Light paper-like surface (a cool or slightly tinted white, not beige) with large high-contrast serif headlines and a clean grotesk for body.',
+      'Asymmetric 12-column grid, generous whitespace, oversized pull-quote style intro.',
+      'Projects as a typographic index list: big titles in rows, hovering a row reveals a floating preview made from CSS art or inline SVG.',
+      'Thin rules only where they separate real content. No decorative numbering.',
+      'Subtle scroll-linked parallax on one hero element only.',
+    ].join(' '),
+  },
+  {
+    id: 'bento-grid',
+    name: 'Bento Grid',
+    spec: [
+      'Whole page after the hero is a bento grid of tiles with deliberately different sizes and radii by hierarchy.',
+      'Tiles: intro, 3-4 projects, skills, a live-feeling clock or status tile, contact, tiny interactive tile (toggle, hover reveal, or counter).',
+      'Each tile has its own surface treatment (solid, gradient mesh, outlined, image-like SVG pattern) so it does not look like identical cards.',
+      'Rounded, soft, confident colors chosen for the subject. Tiles animate in with a short stagger once.',
+    ].join(' '),
+  },
+  {
+    id: 'brutalist-bold',
+    name: 'Brutalist Bold',
+    spec: [
+      'Loud typographic layout: giant condensed or heavy grotesk type that fills the width, thick 3-4px borders, hard offset shadows, zero gradients.',
+      'Two or three clashing flat colors on a stark background. Marquee strip with the person or brand name.',
+      'Projects as stacked slabs that invert colors on hover.',
+      'Cursor-aware details welcome (custom cursor, hover swaps). Everything feels intentional, not messy.',
+    ].join(' '),
+  },
+  {
+    id: 'parallax-depth',
+    name: 'Parallax Depth',
+    spec: [
+      'Layered parallax hero built from CSS/SVG shapes at different scroll speeds (GSAP ScrollTrigger scrub).',
+      'One pinned storytelling section where content changes as the user scrolls.',
+      'Project cards with CSS 3D tilt following the mouse.',
+      'Atmospheric palette (dusk, ocean, desert, or similar) chosen from the subject matter, with depth via blur and overlap.',
+    ].join(' '),
+  },
+  {
+    id: 'split-scroll',
+    name: 'Split Scroll',
+    spec: [
+      'Two-column layout: a sticky left panel with name, role, and nav; right column scrolls through work, about, and contact.',
+      'Kinetic typography: the role line cycles or the headline weight/width shifts with scroll (variable font axes if available on Google Fonts).',
+      'Project entries are wide rows with a hover-expanding detail area.',
+      'Calm, high-craft palette with one saturated accent used sparingly.',
+    ].join(' '),
+  },
+];
+
+function pickDesignDirection(requestedId?: string, avoidId?: string): DesignDirection {
+  const requested = DESIGN_DIRECTIONS.find((d) => d.id === requestedId);
+  if (requested) return requested;
+  const pool = DESIGN_DIRECTIONS.filter((d) => d.id !== avoidId);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function buildHtmlSystemInstruction(direction: DesignDirection): string {
+  return [
+    'You are a senior web designer at a studio known for giving every client a distinct identity. You output ONE complete, self-contained HTML file and nothing else.',
+    '',
+    'OUTPUT RULES',
+    '- Return raw HTML only, starting with <!DOCTYPE html> and ending with </html>. No markdown fences, no commentary.',
+    '- Single file: inline <style> and <script>. Allowed external resources: Google Fonts (<link>), and GSAP + ScrollTrigger from https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/. Nothing else.',
+    '- No external images or video URLs (they break). Build visuals with CSS, inline SVG, or canvas. No placeholder boxes that say "image here".',
+    '- Fully responsive down to 360px. Visible keyboard focus. Respect prefers-reduced-motion by disabling non-essential animation.',
+    '- Write real, specific copy for the subject in plain English. No lorem ipsum. Avoid the words supercharge, empower, unlock, elevate, seamless.',
+    '- Include the sections the brief needs (for a portfolio: hero, selected work, about, skills or services, contact). Contact can use a mailto link.',
+    '',
+    'DESIGN DIRECTION (follow closely): ' + direction.name,
+    direction.spec,
+    '',
+    'AVOID THESE GENERIC TELLS',
+    '- Default purple/indigo gradient hero, or a centered hero followed by three identical rounded cards.',
+    '- Inter/Roboto/Arial as the only typeface. Pick fonts that suit the subject.',
+    '- One word in a headline colored or italicized as the accent trick.',
+    '- Tracked-out ALL-CAPS eyebrow label above every heading, 01/02/03 numbering on non-sequential content, arrows appended to every button.',
+    '- Fade-and-slide-up on every section and hover lift on every card. Spend motion in one or two memorable moments.',
+    '',
+    'BEFORE WRITING CODE, silently decide: 4-6 named hex colors, the font pairing, and the one memorable element. Then build to that plan.',
+  ].join('\n');
+}
+
+function extractHtmlDocument(raw: string): string | null {
+  let text = raw.trim();
+  text = text.replace(/^```(?:html)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const start = text.search(/<!doctype html|<html/i);
+  const end = text.toLowerCase().lastIndexOf('</html>');
+  if (start === -1 || end === -1) return null;
+  return text.slice(start, end + '</html>'.length);
+}
+
+// =====================================================================
+// PASTE B  ->  `app.post('/api/generate-website', ...)` route mudinjathukku
+//              keezha (line ~420, `// 2. Veenus AI Multi-Turn Chatbot Route` kku mela)
+// =====================================================================
+
+  let lastDirectionId: string | undefined;
+
+  app.post('/api/generate-website-html', async (req, res) => {
+    const body = (req.body || {}) as {
+      prompt?: string;
+      category?: string;
+      styleId?: string;
+      refinement?: string;
+      previousHtml?: string;
+    };
+    const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+    const refinement = typeof body.refinement === 'string' ? body.refinement.trim() : '';
+    const category = typeof body.category === 'string' ? body.category : 'Portfolio';
+
+    if (!prompt && !refinement) {
+      res.status(400).json({
+        code: 'INVALID_INPUT',
+        error: 'Please enter a short description of the website you want to build.',
+      });
+      return;
+    }
+
+    const apiKey = getConfiguredApiKey();
+    if (!apiKey) {
+      res.status(503).json({
+        code: 'MISSING_API_KEY',
+        error: 'No Gemini API key is configured on the server yet. Add GEMINI_API_KEY in Settings > Secrets.',
+      });
+      return;
+    }
+
+    const direction = pickDesignDirection(body.styleId, lastDirectionId);
+    lastDirectionId = direction.id;
+
+    const contents =
+      refinement && typeof body.previousHtml === 'string' && body.previousHtml.length > 0
+        ? 'Here is the current website HTML:\n' +
+          body.previousHtml.slice(0, 120000) +
+          '\n\nApply this change and return the full updated HTML file: "' +
+          refinement +
+          '". Keep the same design direction and everything else intact.'
+        : 'Website category: ' + category + '\nBrief: "' + prompt + '"\n\nDesign and build the complete website.';
+
+    try {
+      const ai = createAiClient(apiKey);
+      const response = await withTimeout(
+        ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents,
+          config: {
+            systemInstruction: buildHtmlSystemInstruction(direction),
+            temperature: 1,
+            maxOutputTokens: 24000,
+          },
+        }),
+        90000
+      );
+
+      const html = extractHtmlDocument(response.text ?? '');
+      if (!html) {
+        res.status(502).json({
+          code: 'INVALID_HTML',
+          error: 'The AI did not return a complete HTML page. Please try generating again.',
+        });
+        return;
+      }
+
+      res.json({ html, styleId: direction.id, styleName: direction.name });
+    } catch (err: unknown) {
+      const mapped = classifyGeminiError(err);
+      res.status(mapped.status).json({ code: mapped.code, error: mapped.error });
+    }
+  });

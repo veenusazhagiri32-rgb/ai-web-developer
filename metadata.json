@@ -1,0 +1,6 @@
+{
+  "name": "BuildSmart AI",
+  "description": "Beginner-friendly AI website builder with a dark navy workspace, category templates, live editable previews, and one-click HTML export.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
